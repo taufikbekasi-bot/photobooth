@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FotoBoothKu</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikon-192.png">
+<meta name="theme-color" content="#0b7a75">
+<meta name="claude:search" content="Aplikasi photobooth untuk tablet. Berisi beranda, pilihan sesi foto, dan pengaturan kamera, hitung mundur, cermin, serta ukuran cetak.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Figtree:wght@400;600&display=swap">
+<style>
+:root{--bg:#eef3f2;--card:#fff;--ink:#132a2c;--soft:#526b6d;--line:#cfdedc;--acc:#0b7a75;--on:#fff;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1c1d;--card:#182a2c;--ink:#e6f1f0;--soft:#9db8b8;--line:#2c4446;--acc:#4cc7bd;--on:#08201e;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1c1d;--card:#182a2c;--ink:#e6f1f0;--soft:#9db8b8;--line:#2c4446;--acc:#4cc7bd;--on:#08201e;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+h1,h2,.brand{font-family:'Bricolage Grotesque',system-ui,sans-serif;margin:0;line-height:1.2}
+nav{background:var(--card);border-right:1px solid var(--line);padding:20px 12px;display:flex;flex-direction:column;gap:6px}
+.brand{font-size:22px;font-weight:700;margin:0 8px 18px}
+nav a{padding:14px 16px;border-radius:10px;color:var(--ink);text-decoration:none}
+nav a[aria-current]{background:var(--acc);color:var(--on);font-weight:600}
+main{padding:24px;min-width:0}
+section{display:none}section.on{display:block}
+h1{font-size:30px;margin-bottom:4px}h2{font-size:21px;margin:28px 0 12px}
+p{margin:0 0 12px;color:var(--soft)}
+ol{display:flex;flex-wrap:wrap;gap:8px 36px;padding-left:20px}
+.strips{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.strip{background:var(--card);border:0;border-inline:14px solid var(--ink);border-image:repeating-linear-gradient(var(--ink) 0 10px,var(--line) 10px 18px) 0 14;padding:20px;text-align:left;font:inherit;color:var(--soft);min-height:170px;cursor:pointer}
+.strip b{display:block;font:700 21px 'Bricolage Grotesque',system-ui;color:var(--ink);margin-bottom:8px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;max-width:560px}
+label{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+select,input{font:inherit;min-height:44px;accent-color:var(--acc)}
+input[type=checkbox]{width:26px;height:26px}
+#msg{min-height:26px;margin-top:12px;color:var(--acc)}
+.btn{display:inline-block;font:600 17px Figtree,system-ui,sans-serif;background:var(--acc);color:var(--on);border:0;border-radius:10px;padding:14px 24px;text-decoration:none;cursor:pointer}
+.btn:disabled{opacity:.45}
+.view{position:relative;max-width:720px;background:#000;border-radius:12px;overflow:hidden;margin:12px 0;min-height:240px}
+video,#hasil{display:block;width:100%}#hasil{max-width:360px;margin-top:16px;border-radius:8px}
+#angka{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:120px;font-weight:700;text-shadow:0 0 12px #000}
+label.btn{border:0}
+.daftar,#daftar{display:flex;flex-wrap:wrap;gap:12px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;width:180px;display:grid;gap:8px}
+.item img{width:100%;height:200px;object-fit:contain;background:var(--line)}
+.item .btn{padding:10px}
+#pratinjau{display:block;max-width:100%;max-height:80vh;margin-top:16px}#pratinjau[hidden]{display:none}
+#aksi{display:flex;gap:8px;margin-top:12px}
+#pesan{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:8px;padding:10px 16px}#pesan:empty{display:none}
+#lembar{display:none}
+@media print{body{display:block;background:#fff;min-height:0}nav,main,#pesan{display:none}#lembar{display:block}#lembar img{width:100vw;height:100vh;object-fit:contain}}
+#akhir{display:block;max-width:100%;max-height:85vh;margin-top:16px}#akhir[hidden],#hasil[hidden]{display:none}
+#thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+#thumbs button{position:relative;padding:0;border:3px solid var(--line);background:none;width:150px}#thumbs img{display:block;width:100%}
+#thumbs button[data-no]{border-color:var(--acc)}#thumbs button[data-no]::after{content:attr(data-no);position:absolute;top:0;left:0;background:var(--acc);color:var(--on);padding:0 8px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media(max-width:760px){body{grid-template-columns:1fr;align-content:start}nav{flex-direction:row;flex-wrap:wrap;padding:8px}.brand{width:100%;margin:4px 8px}.strips{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="brand">FotoBoothKu</div>
+  <a href="#beranda">Beranda</a><a href="#bingkai">Bingkai</a><a href="#filter">Filter</a><a href="#pengaturan">Pengaturan</a><a href="#riwayat">Riwayat</a>
+</nav>
+<main>
+  <section id="beranda">
+    <h1>Mulai sesi foto</h1>
+    <ol><li>Atur kamera</li><li>Pilih jenis sesi</li><li>Mulai memotret</li></ol>
+    <h2>Pilih sesi</h2>
+    <div class="strips">
+      <button class="strip"><b>Sesi Acara</b>Jumlah foto mengikuti slot di bingkai.</button>
+      <button class="strip"><b>Sesi Photobooth</b>Ambil hingga 10 foto, lalu pilih yang terbaik.</button>
+      <button class="strip"><b>Sesi Mingle Booth</b>Jepret langsung, bingkai terpasang otomatis.</button>
+    </div>
+    <div id="msg" role="status"></div>
+    <p><a class="btn" href="#kamera-uji">Uji kamera</a></p>
+    <h2>Sesi terbaru</h2>
+    <div id="terbaru" class="daftar"></div>
+  </section>
+  <section id="kamera-uji">
+    <h1 id="judul">Uji kamera</h1>
+    <div id="opsi" hidden>
+      <label>Bingkai<select id="pilih"></select></label>
+      <label id="baris-jumlah">Jumlah foto<input type="number" id="jumlah" min="1" max="10" value="4"></label>
+    </div>
+    <div class="view"><video id="video" autoplay muted playsinline></video><span id="angka" aria-live="assertive"></span></div>
+    <p id="status" role="status">Tekan Nyalakan kamera.</p>
+    <button class="btn" id="nyala">Nyalakan kamera</button>
+    <button class="btn" id="jepret" disabled>Jepret</button>
+    <img id="hasil" alt="Hasil jepretan" hidden>
+    <p id="petunjuk"></p><div id="thumbs"></div>
+    <button class="btn" id="susun" hidden>Buat hasil</button>
+    <img id="akhir" alt="Hasil sesi" hidden>
+    <div id="aksi"></div>
+  </section>
+  <section id="bingkai">
+    <h1>Bingkai</h1><p>Unggah PNG dengan area foto transparan. Ketuk Pratinjau untuk melihat posisi foto.</p>
+    <label class="btn">Unggah bingkai<input type="file" id="unggah" accept="image/png" hidden></label>
+    <p id="info" role="status"></p>
+    <div id="daftar"></div>
+    <img id="pratinjau" alt="Pratinjau bingkai" hidden>
+  </section>
+  <section id="filter"><h1>Filter</h1><p>Filter ini dipakai pada hasil sesi.</p>
+    <div class="box"><label>Filter<select id="efek"><option value="none">Asli</option><option value="grayscale(1)">Hitam putih</option><option value="sepia(.8)">Sepia</option><option value="sepia(.3) saturate(1.3)">Hangat</option><option value="hue-rotate(15deg) saturate(.85) brightness(1.05)">Dingin</option></select></label></div></section>
+  <section id="riwayat"><h1>Riwayat</h1><p>Foto tersimpan di tablet ini saja. Unduh yang penting ke galeri.</p><div id="semua-hasil" class="daftar"></div></section>
+  <section id="pengaturan">
+    <h1>Pengaturan</h1><p>Perubahan tersimpan otomatis.</p>
+    <div class="box">
+      <label>Kamera<select id="kamera"><option value="user">Depan</option><option value="environment">Belakang</option></select></label>
+      <label>Hitung mundur<select id="mundur"><option value="3">3 detik</option><option value="5">5 detik</option><option value="10">10 detik</option></select></label>
+      <label>Efek cermin<input type="checkbox" id="cermin" checked></label>
+      <label>Ukuran cetak<select id="cetak"><option value="4r">4R (10×15 cm)</option><option value="strip">Strip 2×6 inci</option></select></label>
+      <div id="simpan" role="status"></div>
+    </div>
+  </section>
+</main>
+<div id="pesan" role="status"></div>
+<div id="lembar"><img alt=""></div>
+<script>
+const KEY='fotoboothku.pengaturan', ids=['kamera','mundur','cermin','cetak','efek'];
+const el=id=>document.getElementById(id);
+function show(){
+  let h=location.hash.slice(1);
+  if(!document.querySelector('section[id="'+h+'"]'))h='beranda';
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===h));
+  document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+}
+let stream=null,timer=null,minta=0;
+function matikan(){minta++;clearInterval(timer);stream?.getTracks().forEach(t=>t.stop());stream=null;el('video').srcObject=null;el('angka').textContent='';el('jepret').disabled=true;el('status').textContent='Tekan Nyalakan kamera.'}
+async function nyalakan(){
+  matikan();const n=minta;el('status').textContent='Menyalakan kamera…';
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:el('kamera').value,width:{ideal:1920},height:{ideal:1080}}});
+    if(n!==minta){s.getTracks().forEach(t=>t.stop());return}
+    stream=s;el('video').srcObject=s;el('video').style.transform=el('cermin').checked?'scaleX(-1)':'';
+    el('video').onloadedmetadata=()=>{el('jepret').disabled=false;el('status').textContent='Kamera aktif.'};
+  }catch(e){
+    el('status').textContent=e.name==='NotFoundError'?'Kamera tidak ditemukan di perangkat ini.':'Kamera tidak bisa dipakai. Buka lewat Chrome (bukan aplikasi Claude), lalu izinkan akses kamera di setelan situs.';
+  }
+}
+function jepret(){
+  el('jepret').disabled=true;
+  let s=+el('mundur').value;el('angka').textContent=s;
+  timer=setInterval(()=>{
+    if(--s>0){el('angka').textContent=s;return}
+    clearInterval(timer);el('angka').textContent='';
+    const v=el('video'),c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;
+    const x=c.getContext('2d');if(el('cermin').checked){x.translate(c.width,0);x.scale(-1,1)}
+    x.drawImage(v,0,0);el('hasil').src=c.toDataURL('image/jpeg',.92);el('hasil').hidden=false;
+    el('jepret').disabled=false;el('status').textContent='Foto diambil ('+c.width+'×'+c.height+').';
+  },1000);
+}
+el('nyala').onclick=()=>{bersih();el('pilih').disabled=false;nyalakan()};
+addEventListener('hashchange',()=>{if(location.hash!=='#kamera-uji')matikan();show()});show();
+try{
+  const saved=JSON.parse(localStorage.getItem(KEY))||{};
+  ids.forEach(id=>{if(id in saved)el(id)[id==='cermin'?'checked':'value']=saved[id]});
+}catch(e){}
+ids.forEach(id=>el(id).addEventListener('change',()=>{
+  const data={};ids.forEach(i=>data[i]=el(i)[i==='cermin'?'checked':'value']);
+  try{localStorage.setItem(KEY,JSON.stringify(data));el('simpan').textContent='Tersimpan'}
+  catch(e){el('simpan').textContent='Gagal menyimpan. Periksa izin penyimpanan browser.'}
+}));
+
+// Bingkai
+function cariSlot(a,w,h){ // a: data RGBA; mencari area transparan yang tersambung
+  const seen=new Uint8Array(w*h),out=[];
+  const bening=i=>a[i*4+3]<30;
+  for(let i=0;i<w*h;i++){
+    if(seen[i]||!bening(i))continue;
+    let x0=w,y0=h,x1=0,y1=0,n=0;const q=[i];seen[i]=1;
+    while(q.length){
+      const j=q.pop(),x=j%w,y=(j/w)|0;n++;
+      x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);
+      for(const k of [x>0?j-1:-1,x<w-1?j+1:-1,j-w,j+w])
+        if(k>=0&&k<w*h&&!seen[k]&&bening(k)){seen[k]=1;q.push(k)}
+    }
+    if(n>w*h*.02)out.push({x:x0/w,y:y0/h,w:(x1-x0+1)/w,h:(y1-y0+1)/h});
+  }
+  return out.sort((p,q)=>Math.abs(p.y-q.y)>.05?p.y-q.y:p.x-q.x);
+}
+const muat=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+const kanvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+let db;
+const buka=new Promise((ok,no)=>{const r=indexedDB.open('fotoboothku',2);r.onupgradeneeded=()=>['bingkai','riwayat'].forEach(n=>r.result.objectStoreNames.contains(n)||r.result.createObjectStore(n,{keyPath:'id'}));r.onsuccess=()=>ok(db=r.result);r.onerror=()=>no(r.error)});
+const tx=(mode,fn,nama='bingkai')=>buka.then(()=>new Promise((ok,no)=>{const t=db.transaction(nama,mode),r=fn(t.objectStore(nama));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)}));
+function contoh(nama,w,h,kolom,baris,warna){
+  const c=kanvas(w,h),x=c.getContext('2d'),g=40,bawah=180;
+  x.fillStyle=warna;x.fillRect(0,0,w,h);
+  const sw=(w-g*(kolom+1))/kolom,sh=(h-bawah-g*(baris+1))/baris;
+  for(let r=0;r<baris;r++)for(let k=0;k<kolom;k++)x.clearRect(g+k*(sw+g),g+r*(sh+g),sw,sh);
+  x.fillStyle='#fff';x.font='bold 56px sans-serif';x.textAlign='center';x.fillText('FotoBoothKu',w/2,h-70);
+  return{id:nama,nama,data:c.toDataURL(),slots:cariSlot(x.getImageData(0,0,w,h).data,w,h),bawaan:true};
+}
+const BAWAAN=[contoh('Strip 3 foto',600,1800,1,3,'#132a2c'),contoh('4R 4 foto',1200,1800,2,2,'#0b7a75')];
+async function pratinjau(f){
+  const img=await muat(f.data),c=kanvas(img.width,img.height),x=c.getContext('2d');
+  const foto=el('hasil').hidden?null:await muat(el('hasil').src);
+  f.slots.forEach((s,i)=>{
+    const X=s.x*c.width,Y=s.y*c.height,W=s.w*c.width,H=s.h*c.height;
+    x.save();x.beginPath();x.rect(X,Y,W,H);x.clip();
+    if(foto){const k=Math.max(W/foto.width,H/foto.height);x.drawImage(foto,X+(W-foto.width*k)/2,Y+(H-foto.height*k)/2,foto.width*k,foto.height*k)}
+    else{x.fillStyle='#9db8b8';x.fillRect(X,Y,W,H);x.fillStyle='#132a2c';x.font='bold '+H/3+'px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(i+1,X+W/2,Y+H/2)}
+    x.restore();
+  });
+  x.drawImage(img,0,0);el('pratinjau').src=c.toDataURL('image/jpeg',.9);el('pratinjau').hidden=false;el('pratinjau').scrollIntoView();
+}
+async function daftar(){
+  let milik=[];
+  try{milik=await tx('readonly',s=>s.getAll())}catch(e){el('info').textContent='Penyimpanan tidak bisa dibuka. Hanya bingkai contoh yang tersedia.'}
+  semua=BAWAAN.concat(milik);isiPilihan();
+  el('daftar').replaceChildren(...semua.map(f=>{
+    const d=document.createElement('div');d.className='item';
+    const i=new Image();i.src=f.data;i.alt=f.nama;
+    const t=document.createElement('span');t.textContent=f.nama+' ('+f.slots.length+' slot)';
+    const tombol=(teks,fn)=>{const b=document.createElement('button');b.className='btn';b.textContent=teks;b.onclick=fn;return b};
+    d.append(i,t,tombol('Pratinjau',()=>pratinjau(f)));
+    if(!f.bawaan){let yakin=false;d.append(tombol('Hapus',async e=>{
+      if(!yakin){yakin=true;e.target.textContent='Ketuk lagi untuk hapus';return}
+      await tx('readwrite',s=>s.delete(f.id));el('pratinjau').hidden=true;daftar();
+    }))}
+    return d;
+  }));
+}
+el('unggah').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  const url=URL.createObjectURL(file);
+  try{
+    const img=await muat(url),k=Math.min(1,1800/Math.max(img.width,img.height));
+    const c=kanvas(Math.round(img.width*k),Math.round(img.height*k)),x=c.getContext('2d');
+    x.drawImage(img,0,0,c.width,c.height);
+    const slots=cariSlot(x.getImageData(0,0,c.width,c.height).data,c.width,c.height);
+    if(!slots.length){el('info').textContent='Bingkai ditolak: tidak ada area transparan yang cukup besar. Buat area foto transparan, lalu simpan sebagai PNG.';return}
+    const f={id:Date.now(),nama:file.name.replace(/\.png$/i,''),data:c.toDataURL(),slots};
+    try{await tx('readwrite',s=>s.put(f))}catch(err){el('info').textContent='Gagal menyimpan. Penyimpanan mungkin penuh; hapus bingkai lama lalu coba lagi.';return}
+    el('info').textContent='Tersimpan: '+slots.length+' slot terdeteksi.';daftar();
+  }catch(err){el('info').textContent='File tidak bisa dibaca sebagai gambar PNG.'}
+  finally{URL.revokeObjectURL(url)}
+};
+// Sesi
+let semua=BAWAAN,mode='uji',fotos=[],pilihan=[],sibuk=false,kunci;
+function isiPilihan(){
+  const v=el('pilih').value;
+  el('pilih').replaceChildren(...semua.map(f=>new Option(f.nama+' ('+f.slots.length+' slot)',f.id)));
+  if(semua.some(f=>String(f.id)===v))el('pilih').value=v;
+}
+const bingkai=()=>semua.find(f=>String(f.id)===el('pilih').value)||semua[0];
+function bersih(){
+  fotos=[];pilihan=[];sibuk=false;el('thumbs').replaceChildren();el('petunjuk').textContent='';
+  el('susun').hidden=el('akhir').hidden=true;el('aksi').replaceChildren();
+}
+function potret(){
+  const v=el('video'),c=kanvas(v.videoWidth,v.videoHeight),x=c.getContext('2d');
+  if(el('cermin').checked){x.translate(c.width,0);x.scale(-1,1)}
+  x.drawImage(v,0,0);return c;
+}
+const hitung=s=>new Promise(ok=>{el('angka').textContent=s;timer=setInterval(()=>{if(--s>0)el('angka').textContent=s;else{clearInterval(timer);el('angka').textContent='';ok()}},1000)});
+async function susun(f,list){
+  const img=await muat(f.data),c=kanvas(img.width,img.height),x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+  f.slots.forEach((s,i)=>{
+    const p=list[i%list.length],X=s.x*c.width,Y=s.y*c.height,W=s.w*c.width,H=s.h*c.height,k=Math.max(W/p.width,H/p.height);
+    x.save();x.beginPath();x.rect(X,Y,W,H);x.clip();x.filter=el('efek').value;
+    x.drawImage(p,X+(W-p.width*k)/2,Y+(H-p.height*k)/2,p.width*k,p.height*k);x.restore();
+  });
+  x.drawImage(img,0,0);el('akhir').src=c.toDataURL('image/jpeg',.92);el('akhir').hidden=false;el('akhir').scrollIntoView();
+  const h={id:Date.now(),jenis:el('judul').textContent,data:el('akhir').src};
+  el('aksi').replaceChildren(...tombolHasil(h));
+  try{await tx('readwrite',s=>s.put(h),'riwayat');info('Tersimpan di Riwayat');riwayat()}
+  catch(e){info('Gagal menyimpan, penyimpanan mungkin penuh. Unduh foto ini sekarang.')}
+}
+function tampilPilihan(){
+  const n=bingkai().slots.length,perlu=Math.min(n,fotos.length);
+  [...el('thumbs').children].forEach((b,i)=>{const u=pilihan.indexOf(i);u<0?b.removeAttribute('data-no'):b.dataset.no=u+1});
+  el('petunjuk').textContent='Ketuk '+perlu+' foto terbaik sesuai urutan slot ('+pilihan.length+'/'+perlu+').';
+  el('susun').hidden=pilihan.length!==perlu;
+}
+async function sesi(){
+  if(sibuk)return;
+  if(mode==='mingle'){await susun(bingkai(),[potret()]);return}
+  bersih();sibuk=true;const n=minta,f=bingkai();
+  const total=mode==='acara'?f.slots.length:Math.min(10,Math.max(1,Math.round(+el('jumlah').value)||4));
+  el('jepret').disabled=el('pilih').disabled=true;
+  try{kunci=await navigator.wakeLock?.request('screen')}catch(e){}
+  for(let i=0;i<total;i++){
+    if(n!==minta)return;
+    el('status').textContent='Foto '+(i+1)+' dari '+total;
+    await hitung(+el('mundur').value);
+    if(n!==minta)return;
+    fotos.push(potret());
+  }
+  sibuk=false;el('jepret').disabled=el('pilih').disabled=false;kunci?.release();
+  el('status').textContent='Selesai. Tekan tombol foto untuk mengulang.';
+  if(mode==='acara'){await susun(f,fotos);return}
+  fotos.forEach((c,i)=>{
+    const b=document.createElement('button'),g=new Image();g.src=c.toDataURL('image/jpeg',.6);g.alt='Foto '+(i+1);b.append(g);
+    b.onclick=()=>{const u=pilihan.indexOf(i);if(u>=0)pilihan.splice(u,1);else if(pilihan.length<f.slots.length)pilihan.push(i);tampilPilihan()};
+    el('thumbs').append(b);
+  });
+  tampilPilihan();
+}
+function atur(m){
+  mode=m;matikan();bersih();el('pilih').disabled=false;el('hasil').hidden=true;
+  el('judul').textContent={uji:'Uji kamera',acara:'Sesi Acara',booth:'Sesi Photobooth',mingle:'Sesi Mingle Booth'}[m];
+  el('opsi').hidden=m==='uji';el('baris-jumlah').style.display=m==='booth'?'':'none';
+  el('jepret').textContent=m==='uji'||m==='mingle'?'Jepret':'Mulai foto';
+}
+document.querySelectorAll('.strip').forEach((b,i)=>b.onclick=()=>{atur(['acara','booth','mingle'][i]);location.hash='kamera-uji';nyalakan()});
+document.querySelector('a[href="#kamera-uji"]').addEventListener('click',()=>atur('uji'));
+el('jepret').onclick=()=>mode==='uji'?jepret():sesi();
+el('susun').onclick=()=>susun(bingkai(),pilihan.map(i=>fotos[i]));
+el('pilih').onchange=()=>{pilihan=[];el('akhir').hidden=true;if(mode==='booth'&&fotos.length&&!sibuk)tampilPilihan();else if(mode==='acara')el('susun').hidden=true};
+addEventListener('hashchange',()=>{if(location.hash!=='#kamera-uji'){bersih();el('pilih').disabled=false;kunci?.release()}});
+// Hasil & riwayat
+let jeda;
+function info(t){el('pesan').textContent=t;clearTimeout(jeda);jeda=setTimeout(()=>el('pesan').textContent='',5000)}
+function tombol(teks,fn){const b=document.createElement('button');b.className='btn';b.textContent=teks;b.onclick=fn;return b}
+async function unduh(h){
+  const nama='fotobooth-'+h.id+'.jpg';
+  const bin=atob(h.data.split(',')[1]),blob=new Blob([Uint8Array.from(bin,c=>c.charCodeAt(0))],{type:'image/jpeg'});
+  try{
+    if(window.claude){
+      const d=await window.claude.use('downloads');
+      if(!d){info('Unduh tidak tersedia di tampilan ini. Buka lewat Chrome.');return}
+      await d.save({filename:nama,data:blob});
+    }else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nama;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+  }catch(e){info('Unduhan dibatalkan atau gagal. Coba lagi.')}
+}
+function cetak(h){
+  let g=el('gaya-cetak');if(!g){g=document.createElement('style');g.id='gaya-cetak';document.head.append(g)}
+  g.textContent='@page{margin:0;size:'+(el('cetak').value==='strip'?'2in 6in':'4in 6in')+'}';
+  const i=el('lembar').firstChild;i.onload=()=>print();i.src='';i.src=h.data;
+}
+const tombolHasil=h=>[tombol('Unduh',()=>unduh(h))].concat(window.claude?[]:[tombol('Cetak',()=>cetak(h))]);
+function kartu(h,hapus){
+  const d=document.createElement('div');d.className='item';
+  const i=new Image();i.src=h.data;i.alt=h.jenis;
+  const t=document.createElement('span');t.textContent=h.jenis+', '+new Date(h.id).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'});
+  d.append(i,t,...tombolHasil(h));
+  if(hapus){let yakin=false;d.append(tombol('Hapus',async e=>{
+    if(!yakin){yakin=true;e.target.textContent='Ketuk lagi untuk hapus';return}
+    await tx('readwrite',s=>s.delete(h.id),'riwayat');riwayat();
+  }))}
+  return d;
+}
+async function riwayat(){
+  let list=[];
+  try{list=(await tx('readonly',s=>s.getAll(),'riwayat')).reverse()}catch(e){}
+  const kosong=()=>Object.assign(document.createElement('p'),{textContent:'Belum ada foto. Hasil sesi akan muncul di sini.'});
+  el('terbaru').replaceChildren(...(list.length?list.slice(0,3).map(h=>kartu(h)):[kosong()]));
+  el('semua-hasil').replaceChildren(...(list.length?list.map(h=>kartu(h,true)):[kosong()]));
+}
+daftar();riwayat();
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
+</body>
+</html>
